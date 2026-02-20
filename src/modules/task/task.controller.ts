@@ -9,13 +9,13 @@ export class TaskController {
     constructor( private taskSvc: TaskService){}
 
     @Get()
-    public getTasks(): any[] {
-        return this.taskSvc.getTask();
+    public getTasks(): Promise<any>{
+        return await this.taskSvc.getTask();
     }
 
     @Get(":id")
-    public getTaskById(@Param("id", ParseIntPipe) id: number): any {
-        return this.taskSvc.getTaskById(id);
+    public async getTaskById(@Param("id", ParseIntPipe) id: number): Promise<any> {
+        return await this.taskSvc.getTaskById(id);
     }
 
     @Post()

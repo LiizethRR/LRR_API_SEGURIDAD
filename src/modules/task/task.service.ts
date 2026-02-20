@@ -1,17 +1,22 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import { Connection } from "mysql2";
 
 @Injectable()
 export class TaskService{
+     constructor(
+        @Inject('MYSQL_CONNECTION') private db:<any>){}
 
     private task: any[] = [];
 
-    public getTask(): any[]{
+    public async getTask(): Promise<any>{
+        const query = 'SELECT * FROM tasks';
+        const [result]: any = await this.db.query(query);
         return this.task;
     }  
 
     public getTaskById(id: number): any{
-        var task = this.task.find((t)=> task.id == id)
-        return task;
+        const query = 'SELECT * FROM task WHERE id = '${id}'';
+        const result = await this.db.query(query);
     }
     
     public insert(task: any): string{

@@ -5,51 +5,80 @@ import { CreateTaskDto } from "./dto/create.task-dto";
 import { UpdateTaskDto } from "./dto/update.task.dto";
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Task } from "./entities/task.entitie";
+import { NOTFOUND } from "dns";
+
+
 
 @Controller('api/task')
 @ApiTags("Tareas")
 export class TaskController {
-  constructor(private readonly taskSvc: TaskService) { }
+
+  constructor(private readonly taskSvc: TaskService) {}
 
   @Get()
   public async getTask(): Promise<Task[]> {
-    return await this.taskSvc.getTasks();
+    return this.taskSvc.getTasks();
   }
 
   @Get(':id')
   @HttpCode(200)
-  public async getTaskById(@Param("id", ParseIntPipe) id: number): Promise<Task> {
-    const task = await this.taskSvc.getTaskById(id);
-    console.log("Resultado:", task);
+  public async getTaskById(
+    @Param("id", ParseIntPipe) id: number
+  ): Promise<Task> {
 
-    if (task == undefined) {
-      throw new HttpException(`Tarea con ID ${id} no encontrada`, HttpStatus.NOT_FOUND);
+    const task = await this.taskSvc.getTaskById(id);
+
+    if (!task) {
+      throw new HttpException(
+        `Tarea con ID ${id} no encontrada`,
+        HttpStatus.NOT_FOUND
+      );
     }
-    return await this.taskSvc.getTaskById(id);
+
+    return task;
   }
 
   @Post()
   @ApiOperation({ summary: 'Insert a task in the db' })
-  public async insertTask(@Body() task: CreateTaskDto): Promise<Task> {
-    const result = await this.taskSvc.insertTask(task)
+  public async insertTask(
+    @Body() task: CreateTaskDto
+  ): Promise<Task> {
 
-    if (result == undefined)
-      throw new HttpException("Tarea no registrada", HttpStatus.INTERNAL_SERVER_ERROR)
+    const result = await this.taskSvc.insert(task);
+
+    if (!result) {
+      throw new HttpException(
+        "Tarea no registrada",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+
     return result;
   }
 
   @Put(":id")
-  public async updateTask(@Param("id", ParseIntPipe) id: number, @Body() task: UpdateTaskDto): Promise<Task> {
-    return await this.taskSvc.updateTask(id, task);
+  public async updateTask(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() task: UpdateTaskDto
+  ): Promise<Task> {
+
+    return this.taskSvc.update(id, task);
   }
 
   @Delete(':id')
-  public async deleteTask(@Param("id", ParseIntPipe) id: number): Promise<boolean> {
-    const result = await this.taskSvc.deleteTask(id);
+  public async deleteTask(
+    @Param("id", ParseIntPipe) id: number
+  ): Promise<boolean> {
 
-    if (!result) {
-     throw new HttpException(`No se puede eliminar la tarea con ID ${id}`, HttpStatus.NOT_FOUND);
+    try {
+      await this.taskSvc.deleteTask(id);
+    } catch {
+      throw new HttpException(
+        "Task not Found",
+        HttpStatus.NOT_FOUND
+      );
     }
-    return result;
+
+    return true;
   }
 }

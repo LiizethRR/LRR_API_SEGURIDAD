@@ -2,11 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create.task-dto';
 import { Task } from './entities/task.entitie';
 import { UpdateTaskDto } from './dto/update.task.dto';
-import { PrismaService } from '../zprisma/prisma.service';
+import { PrismaService } from '../../common/services/prisma.service';
 
 @Injectable()
 export class TaskService {
-
   constructor(private prisma: PrismaService) {}
 
   async getTasks(): Promise<Task[]> {
@@ -15,7 +14,7 @@ export class TaskService {
 
   async getTaskById(id: number): Promise<Task> {
     const task = await this.prisma.task.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!task) {
@@ -26,35 +25,32 @@ export class TaskService {
   }
 
   async insert(task: CreateTaskDto): Promise<Task> {
-
     const newTask = await this.prisma.task.create({
       data: {
         name: task.name,
         description: task.description,
         priority: task.priority,
         user: {
-          connect: { id: task.user_id }
-        }
-      }
+          connect: { id: task.user_id },
+        },
+      },
     });
 
     return newTask;
   }
 
   async update(id: number, taskUpdate: UpdateTaskDto): Promise<Task> {
-
     const task = await this.prisma.task.update({
       where: { id },
-      data: taskUpdate
+      data: taskUpdate,
     });
 
     return task;
   }
 
   async deleteTask(id: number): Promise<boolean> {
-
     await this.prisma.task.delete({
-      where: { id }
+      where: { id },
     });
 
     return true;

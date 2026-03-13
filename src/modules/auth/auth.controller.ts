@@ -1,30 +1,22 @@
-import { Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Get, Post } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 
-
 @Controller("api/auth")
-export class AuthController { 
+export class AuthController {
 
-    constructor( private authSvc: AuthService){}
-    @Post()
-    public login(): string{
-        return this.authSvc.login();
-    }
+  constructor(private authSvc: AuthService) {}
 
-    @Get("me")
-    @ApiOpetation({ summary : "Extrae el ID del usuario desde el token y busca la infomación"})
-    public getProfile(){
+  @Post("login")
+  public async login(@Body() body: any) {
 
-    }
-     public resfreshToken(){
+    const { username, password } = body;
 
-    }
-    public logout(){
+    return await this.authSvc.login(username, password);
+  }
 
-    }
-    
-}
+  @Get("me")
+  public getProfile() {
+    return "perfil del usuario";
+  }
 
-function ApiOpetation(arg0: { summary: string; }): (target: AuthController, propertyKey: "getProfile", descriptor: TypedPropertyDescriptor<() => void>) => void | TypedPropertyDescriptor<() => void> {
-    throw new Error("Function not implemented.");
 }

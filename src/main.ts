@@ -2,12 +2,16 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AllExceptionFilter } from './common/filters/http-exceptio.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   //Pipe para realizar la validación de forma global
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+
+  //uso de filtros
+  app.useGlobalFilters(new AllExceptionFilter());
 
   //Configuración de swagger
   const config = new DocumentBuilder()

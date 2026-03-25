@@ -21,7 +21,7 @@ export class AuthController {
 
   @Get("me")
   @ApiOperation({summary: "Extrae "})
-  @UseGuards(AuthGuard)
+  //@UseGuards(AuthGuard)
   public getProfile(@Req()request:any) {
     const user = request(['user'])
     return "perfil del usuario";

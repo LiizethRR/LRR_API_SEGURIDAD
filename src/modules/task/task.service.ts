@@ -8,13 +8,19 @@ import { PrismaService } from '../../common/services/prisma.service';
 export class TaskService {
   constructor(private prisma: PrismaService) {}
 
-  async getTasks(): Promise<Task[]> {
-    return this.prisma.task.findMany();
+  async getTasks(user_id: number): Promise<Task[]> {
+    const tasks = await this.prisma.task.findMany({
+    
+    where:{
+      user_id: user_id
+    }
+  });
+  return tasks;
   }
 
-  async getTaskById(id: number): Promise<Task> {
+  async getTaskById(id: number, user_id: number): Promise<Task> {
     const task = await this.prisma.task.findUnique({
-      where: { id },
+     where: { id, user_id },
     });
 
     if (!task) {
@@ -39,16 +45,16 @@ export class TaskService {
     return newTask;
   }
 
-  async update(id: number, taskUpdate: UpdateTaskDto): Promise<Task> {
+  async update(id: number, taskUpdate: UpdateTaskDto, user_id: number): Promise<Task> {
     const task = await this.prisma.task.update({
-      where: { id },
+      where: { id, user_id },
       data: taskUpdate,
     });
 
     return task;
   }
 
-  async deleteTask(id: number): Promise<boolean> {
+  async deleteTask(id: number,): Promise<boolean> {
     await this.prisma.task.delete({
       where: { id },
     });

@@ -44,7 +44,7 @@ export class AuthService {
 
     // 5️⃣ access token (60 segundos)
     const accessToken = this.jwtSvc.sign(payload, {
-      expiresIn: "60s"
+      expiresIn: "1h"
     });
 
     // 6️⃣ refresh token (7 días)

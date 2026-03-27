@@ -2,9 +2,13 @@ import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "src/common/services/prisma.service";
 import { UtilService } from "src/common/services/util.service";
 import { JwtService } from "@nestjs/jwt";
+import { User } from "../users/entities/users.entities";
 
 @Injectable()
 export class AuthService {
+  refreshToken(refresh_token: any) {
+    throw new Error("Method not implemented.");
+  }
 
   constructor(
     private prisma: PrismaService,
@@ -67,4 +71,16 @@ export class AuthService {
     };
   }
 
-}
+   public async lgetUserById(id: number) {
+    return this.prisma.user.findFirst({
+      where: { id }
+    });
+    }
+
+     public async updateHash(user_id: number, hash: string): Promise<User> {
+      return await this.prisma.user.update({
+        where: { id: user_id },
+        data: { hash }
+      });
+    }
+  }
